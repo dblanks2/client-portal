@@ -104,9 +104,12 @@
 // Advisor attribution from URL parameter
 const urlParams=new URLSearchParams(window.location.search);
 const advisorSlug=urlParams.get('advisor')||'';
-const advisorMap={'dana':'Dana Blanks','carolyn':'Carolyn Blue','devon':'Devon Shepard','marie':'Marie Howard Griffin','graham':'The Graham Team','derrick':'Derrick Blanks II'};
+const advisorMap={'dana':'Dana Blanks','carolyn':'Carolyn Blue','devon':'Devon Shepard','marie':'Marie Howard Griffin','graham':'The Graham Team','derrick':'Derrick Blanks II','patricia':'Patricia White'};
 const advisorName=advisorMap[advisorSlug]||'';
-const advisorFirst=advisorName?advisorName.split(' ')[0]:'an advisor';
+// A team ("The ... Team") is called by its full name, a person by first name
+const isTeam=advisorName.startsWith('The ');
+const advisorFirst=isTeam?advisorName:advisorName?advisorName.split(' ')[0]:'an advisor';
+const advisorGreet=isTeam?advisorName.slice(4):advisorFirst;
 
 // Show advisor banner if attributed
 if(advisorName){
@@ -167,7 +170,7 @@ function showResult(){
 
   const cfTitle=advisorName?'Connect With '+advisorName:'Connect With a DBRE Advisor';
   const cfSub=advisorName?advisorFirst+' will be in touch within one business day.':'Tell us a little about yourself and we&#39;ll be in touch within one business day.';
-  const msgPlaceholder=advisorName?'Hi '+advisorFirst+', I am reaching out because...':'Tell us about your property and goals...';
+  const msgPlaceholder=advisorName?'Hi '+advisorGreet+', I am reaching out because...':'Tell us about your property and goals...';
 
   const formHTML=hasAgent?`<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="restart()">Start Over</button>`:`
     <div class="result-rule"></div>
@@ -182,6 +185,7 @@ function showResult(){
         <div class="cf-full"><label class="flbl">Message</label><textarea class="ta" id="cfm" placeholder="${msgPlaceholder}"></textarea></div>
       </div>
       <button class="btn-gold" onclick="submitCF('${badge}')">Request a Consultation</button>
+      <div id="send-err" role="alert" style="display:none;margin-top:14px" class="warn">Your inquiry did not go through. Your information is still here, so please try again, or call us at 910.800.0964.</div>
     </div>
     <div id="cf-success" style="display:none">
       <div class="success">
@@ -206,20 +210,30 @@ function submitCF(badge){
   const first=document.getElementById('cf1').value.trim();
   const email=document.getElementById('cfe').value.trim();
   if(!first||!email){alert('Please enter your name and email to continue.');return;}
-  emailjs.send('service_sbn2ktd','template_xie36tp',{
+  const form=document.getElementById('cf-form'),done=document.getElementById('cf-success');
+  const btn=form.querySelector('button'),err=document.getElementById('send-err'),label=btn.textContent;
+  err.style.display='none';
+  btn.disabled=true;btn.textContent='Sending…';
+  // "Thank You" appears only after EmailJS confirms the inquiry was sent
+  new Promise(ok=>ok(emailjs.send('service_sbn2ktd','template_xie36tp',{
     name: first+' '+document.getElementById('cf2').value,
     first_name: first,
     last_name: document.getElementById('cf2').value,
     email: email,
     phone: document.getElementById('cfp').value,
     client_type: 'Seller — via Seller Readiness Quiz ('+badge+')',
-    existing_agent: 'No',
+    existing_agent: Qs[6].o[ans[6]],
     preferred_advisor: advisorName||'No preference',
     communities: 'Not specified',
     message: document.getElementById('cfm').value
-  }).then(()=>console.log('Sent')).catch(e=>console.error(e));
-  document.getElementById('cf-form').style.display='none';
-  document.getElementById('cf-success').style.display='block';
+  }))).then(()=>{
+    form.style.display='none';
+    done.style.display='block';
+  },e=>{
+    console.error('Inquiry not sent:',e);
+    btn.disabled=false;btn.textContent=label;
+    err.style.display='block';
+  });
 }
 
 function restart(){ans=[];cur=0;render();}

@@ -105,6 +105,8 @@
 const urlParams=new URLSearchParams(window.location.search);
 const advisorSlug=urlParams.get('advisor')||'';
 const advisorMap={'dana':'Dana Blanks','carolyn':'Carolyn Blue','devon':'Devon Shepard','marie':'Marie Howard Griffin','graham':'The Graham Team','derrick':'Derrick Blanks II','patricia':'Patricia White'};
+// Flags read by the EmailJS template's To and Cc fields to copy the chosen advisor
+const copyFlags={carolyn:{c:true,t:true},marie:{m:true,t:true},patricia:{p:true,t:true},derrick:{d:true,w:true},devon:{v:true,w:true},graham:{g:true,w:true}};
 const advisorName=advisorMap[advisorSlug]||'';
 // A team ("The ... Team") is called by its full name, a person by first name
 const isTeam=advisorName.startsWith('The ');
@@ -224,7 +226,7 @@ function submitCF(badge){
     client_type: 'Seller — via Seller Readiness Quiz ('+badge+')',
     existing_agent: Qs[6].o[ans[6]],
     preferred_advisor: advisorName||'No preference',
-    ...(advisorName?{['cc_'+advisorSlug]:true}:{}), // the EmailJS template maps this to the advisor's address
+    ...copyFlags[advisorSlug],
     communities: 'Not specified',
     message: document.getElementById('cfm').value
   }))).then(()=>{

@@ -526,6 +526,8 @@ function filterN(m,btn){
   renderN(m);
 }
 
+// Flags read by the EmailJS template's To and Cc fields to copy the chosen advisor
+const copyFlags={carolyn:{c:true,t:true},marie:{m:true,t:true},patricia:{p:true,t:true},derrick:{d:true,w:true},devon:{v:true,w:true},graham:{g:true,w:true}};
 const advisors=[
   {i:'DB',n:'Dana Blanks',s:'dana',t:'Principal Broker'},
   {i:'CB',n:'Carolyn Blue',s:'carolyn',t:'Elite Advisor'},
@@ -573,7 +575,7 @@ function subCF(){
     client_type: document.getElementById('cft').value,
     existing_agent: document.getElementById('cfa').value,
     preferred_advisor: document.getElementById('cfadv').value,
-    ...(chosen?{['cc_'+chosen.s]:true}:{}), // the EmailJS template maps this to the advisor's address
+    ...(chosen?copyFlags[chosen.s]:{}),
     communities: selectedCommunities.length>0?selectedCommunities.join(', '):'No specific communities selected',
     message: document.getElementById('cfm').value
   }))).then(()=>{

@@ -149,7 +149,7 @@ function submitCF(){
     client_type: document.getElementById('cft').value,
     existing_agent: document.getElementById('cfa').value,
     preferred_advisor: 'Derrick Blanks II',
-    cc_derrick: true, // the EmailJS template maps this to the advisor's address
+    d: true, w: true, // copies this advisor: flags read by the EmailJS template's To and Cc fields
     communities: 'Not specified — via direct advisor link',
     message: document.getElementById('cfm').value
   }))).then(()=>{

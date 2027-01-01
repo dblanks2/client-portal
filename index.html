@@ -527,13 +527,13 @@ function filterN(m,btn){
 }
 
 const advisors=[
-  {i:'DB',n:'Dana Blanks',t:'Principal Broker'},
-  {i:'CB',n:'Carolyn Blue',t:'Elite Advisor'},
-  {i:'DS',n:'Devon Shepard',t:'Senior Advisor'},
-  {i:'MG',n:'Marie Howard Griffin',t:'Senior Advisor'},
-  {i:'GT',n:'The Graham Team',t:'Dezarae & Christopher Graham · Real Estate Advisors'},
-  {i:'DB',n:'Derrick Blanks II',t:'Real Estate Advisor'},
-  {i:'PW',n:'Patricia White',t:'Real Estate Advisor'},
+  {i:'DB',n:'Dana Blanks',s:'dana',t:'Principal Broker'},
+  {i:'CB',n:'Carolyn Blue',s:'carolyn',t:'Elite Advisor'},
+  {i:'DS',n:'Devon Shepard',s:'devon',t:'Senior Advisor'},
+  {i:'MG',n:'Marie Howard Griffin',s:'marie',t:'Senior Advisor'},
+  {i:'GT',n:'The Graham Team',s:'graham',t:'Dezarae & Christopher Graham · Real Estate Advisors'},
+  {i:'DB',n:'Derrick Blanks II',s:'derrick',t:'Real Estate Advisor'},
+  {i:'PW',n:'Patricia White',s:'patricia',t:'Real Estate Advisor'},
 ];
 function renderAdvisors(){
   document.getElementById('adv-list').innerHTML=advisors.map(a=>`
@@ -558,6 +558,7 @@ function subCF(){
   const email=document.getElementById('cfe').value.trim();
   if(!first||!email){alert('Please enter your name and email to continue.');return;}
   const lastName = document.getElementById('cf2').value;
+  const chosen = advisors.find(a=>a.n===document.getElementById('cfadv').value);
   const form=document.getElementById('cf-area'),done=document.getElementById('cf-succ');
   const btn=form.querySelector('button'),err=document.getElementById('send-err'),label=btn.textContent;
   err.style.display='none';
@@ -572,6 +573,7 @@ function subCF(){
     client_type: document.getElementById('cft').value,
     existing_agent: document.getElementById('cfa').value,
     preferred_advisor: document.getElementById('cfadv').value,
+    ...(chosen?{['cc_'+chosen.s]:true}:{}), // the EmailJS template maps this to the advisor's address
     communities: selectedCommunities.length>0?selectedCommunities.join(', '):'No specific communities selected',
     message: document.getElementById('cfm').value
   }))).then(()=>{

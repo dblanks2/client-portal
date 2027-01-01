@@ -224,6 +224,7 @@ function submitCF(badge){
     client_type: 'Buyer — via Buyer Readiness Quiz ('+badge+')',
     existing_agent: Qs[6].o[ans[6]],
     preferred_advisor: advisorName||'No preference',
+    ...(advisorName?{['cc_'+advisorSlug]:true}:{}), // the EmailJS template maps this to the advisor's address
     communities: Qs[3].o[ans[3]],
     message: document.getElementById('cfm').value
   }))).then(()=>{
